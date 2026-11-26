@@ -23,19 +23,54 @@ A solução consolida comando multiponto (estações de acionamento inferior e s
 
 ## Sumário
 
-1. [Visão Geral e Especificações Técnicas](#visão-geral-e-especificações-técnicas)
-2. [Arquitetura do Sistema e Máquina de Estados](#arquitetura-do-sistema-e-máquina-de-estados)
-3. [Circuito Simulado e Mapeamento de Pinos](#circuito-simulado-e-mapeamento-de-pinos)
-4. [Lista de Materiais](#lista-de-materiais)
-5. [Lógica de Controle e Segurança](#lógica-de-controle-e-segurança)
-6. [Simulação no Proteus e Execução](#simulação-no-proteus-e-execução)
-7. [Considerações para Implementação Física](#considerações-para-implementação-física)
-8. [Estrutura do Repositório](#estrutura-do-repositório)
-9. [Contato](#contato)
+1. [Objetivo](#objetivo)
+2. [Justificativa Técnica](#justificativa-técnica)
+3. [Cenários de Uso](#cenários-de-uso)
+4. [Especificações Técnicas](#especificações-técnicas)
+5. [Arquitetura do Sistema e Máquina de Estados](#arquitetura-do-sistema-e-máquina-de-estados)
+6. [Circuito Simulado e Mapeamento de Pinos](#circuito-simulado-e-mapeamento-de-pinos)
+7. [Lista de Materiais](#lista-de-materiais)
+8. [Lógica de Controle e Segurança](#lógica-de-controle-e-segurança)
+9. [Simulação no Proteus e Execução](#simulação-no-proteus-e-execução)
+10. [Considerações para Implementação Física](#considerações-para-implementação-física)
+11. [Estrutura do Repositório](#estrutura-do-repositório)
+12. [Contato](#contato)
+13. [Stack Técnica e Tecnologias Utilizadas](#stack-técnica-e-tecnologias-utilizadas)
 
 ---
 
-## Visão Geral e Especificações Técnicas
+## Objetivo
+
+O objetivo deste projeto é desenvolver um **sistema de controle embarcado seguro e acessível** para acionar um mecanismo de elevação vertical de cargas (cesto motorizado), oferecendo autonomia e ergonomia no transporte de objetos entre dois níveis para **pessoas com mobilidade reduzida**.
+
+O projeto cobre o desenvolvimento completo da lógica de intertravamento e parada em **Arduino Nano**, a arquitetura de botoeiras multiponto em paralelo e a validação funcional do circuito em ambiente de simulação (**Proteus 8 Professional**) antes da montagem física.
+
+---
+
+## Justificativa Técnica
+
+Soluções comerciais de elevadores residenciais ou monta-cargas costumam ter custo proibitivo para adaptações domésticas de acessibilidade. Por outro lado, acionamentos improvisados apenas com chaves reversoras manuais sem controle lógico expõem o mecanismo a sobrecurso nos batentes, inversão brusca de motor e ausência de parada acessível em ambos os pavimentos.
+
+As escolhas técnicas adotadas buscam equilibrar simplicidade construtiva e segurança operacional:
+
+- **Intertravamento Lógico e Detecção de Transição:** o controlador impede a partida contra um fim de curso já acionado e desliga imediatamente o motor diante de qualquer alteração inesperada nas chaves `CIMA` ou `BAIXO` durante o deslocamento.
+- **Comando Multiponto em Paralelo com `INPUT_PULLUP`:** utilizar entradas ativas em nível baixo (`LOW`) simplifica a instalação das estações superior e inferior em paralelo e reduz a contagem de componentes externos no circuito lógico.
+- **Separação entre Lógica (`5 V`) e Potência do Motor (`12 V+`):** alimentações dedicadas com referência `GND` comum evitam resets do microcontrolador provocados por picos de corrente na partida do motor DC.
+- **Validação Prévia em Simulador (Proteus 8):** testar toda a máquina de estados e o monitoramento serial no ambiente `ElevaCesto.pdsprj` reduz drasticamente o risco de falhas mecânicas ou elétricas na fase de bancada.
+
+---
+
+## Cenários de Uso
+
+| Cenário de Aplicação | Como o Sistema Atua | Benefício Direto |
+| :--- | :--- | :--- |
+| **Residências Adaptadas (Tecnologia Assistiva)** | Transporte vertical de compras, utensílios ou roupas entre térreo e pavimento superior acionado por qualquer uma das duas estações. | Maior autonomia e redução de esforço físico ou risco de queda em escadas para pessoas com mobilidade reduzida. |
+| **Pequenos Monta-Cargas Comerciais ou Domésticos** | Elevação controlada de cestos entre bancadas, cozinhas, estoques ou mezaninos com parada precisa nos limites mecânicos. | Operação simples por botões dedicados (`SUBIR`, `DESCER`, `PARADA`) e proteção contra fim de curso. |
+| **Prototipagem e Ensino de Automação Eletromecânica** | Base simulável em Proteus 8 demonstrando Ponte H, lógica ativa baixa, intertravamento de fins de curso e máquina de estados. | Referência didática e prática pronta para evolução com drivers de maior potência ou controle remoto. |
+
+---
+
+## Especificações Técnicas
 
 O projeto resolve o acionamento seguro de um mecanismo vertical de cesto com foco em simplicidade construtiva, baixo custo de reprodução e previsibilidade operacional. A separação entre alimentação lógica (`5 V`) e barramento de potência do motor (`12 V+`), associada ao uso de entradas em lógica ativa baixa (`INPUT_PULLUP`), simplifica a fiação das botoeiras remotas e aumenta a estabilidade do controlador.
 
@@ -199,3 +234,13 @@ Para transição do protótipo simulado para instalação mecânica real de tran
 - **Autor:** Aislan Silva Costa — Sistemas Embarcados e Automação Eletrônica
 - **E-mail:** [comprasaislan@gmail.com](mailto:comprasaislan@gmail.com)
 - **LinkedIn:** [linkedin.com/in/aislan-silva-costa-660814341](https://www.linkedin.com/in/aislan-silva-costa-660814341/)
+
+---
+
+## Stack Técnica e Tecnologias Utilizadas
+
+| Categoria | Itens |
+| :--- | :--- |
+| **Hardware** | `Arduino Nano (ATmega328P)` `Ponte H L298N` `Ponte H L293D` `Motor DC` `Chaves Fim de Curso` `Push-Buttons Multiponto` `Fonte 5 V / 12 V` |
+| **Protocolos** | `PWM` `UART (Serial 9600 bps)` `Entradas Digitais (INPUT_PULLUP)` |
+| **Tecnologias** | `C++` `Arduino Framework` `Proteus 8 Professional` `Automação Eletromecânica` `Tecnologia Assistiva` `Máquina de Estados` `Intertravamento de Segurança` |
